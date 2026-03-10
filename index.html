@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EchoNote Web</title>
+
+<style>
+body{
+  font-family: Arial;
+  text-align:center;
+  padding:20px;
+}
+
+#transcript{
+  width:90%;
+  height:300px;
+  margin:20px auto;
+  padding:15px;
+  border:2px solid #ccc;
+  overflow-y:auto;
+  font-size:18px;
+  text-align:left;
+}
+
+button{
+  font-size:16px;
+  padding:10px 20px;
+  margin:5px;
+  cursor:pointer;
+}
+
+#savedNotes{
+  width:90%;
+  margin:auto;
+  text-align:left;
+}
+
+.note{
+  border:1px solid #ccc;
+  padding:10px;
+  margin:10px 0;
+  background:#f5f5f5;
+}
+</style>
+</head>
+
+<body>
+
+<h1>EchoNote Web - Speech to Text</h1>
+
+<div id="transcript" contenteditable="true"></div>
+
+<button id="start">🎙 Start Listening</button>
+<button id="stop">⏹ Stop Listening</button>
+<button id="save">💾 Save Transcript</button>
+
+<h2>Saved Transcripts</h2>
+<div id="savedNotes"></div>
+
+<script>
+
+let transcriptDiv = document.getElementById("transcript");
+let savedNotes = document.getElementById("savedNotes");
+
+let startBtn = document.getElementById("start");
+let stopBtn = document.getElementById("stop");
+let saveBtn = document.getElementById("save");
+
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+const recognition = new SpeechRecognition();
+recognition.continuous = true;
+
+
+/* SPEECH TO TEXT */
+recognition.onresult = function(event){
+
+  for(let i = event.resultIndex; i < event.results.length; i++){
+
+    if(event.results[i].isFinal){
+
+      let text = event.results[i][0].transcript;
+
+      transcriptDiv.textContent += text + " ";
+    }
+  }
+
+};
+
+
+/* START / STOP */
+startBtn.onclick = () => recognition.start();
+stopBtn.onclick = () => recognition.stop();
+
+
+/* SAVE TRANSCRIPT */
+saveBtn.onclick = function(){
+
+  let text = transcriptDiv.textContent;
+
+  if(text.trim() === "") return;
+
+  let notes = JSON.parse(localStorage.getItem("notes")) || [];
+
+  notes.push(text);
+
+  localStorage.setItem("notes", JSON.stringify(notes));
+
+  transcriptDiv.textContent = "";
+
+  loadNotes();
+};
+
+
+/* LOAD SAVED NOTES */
+function loadNotes(){
+
+  savedNotes.innerHTML = "";
+
+  let notes = JSON.parse(localStorage.getItem("notes")) || [];
+
+  notes.forEach(function(note){
+
+    let div = document.createElement("div");
+
+    div.className = "note";
+
+    div.textContent = note;
+
+    savedNotes.appendChild(div);
+
+  });
+
+}
+
+
+/* LOAD NOTES WHEN PAGE OPENS */
+loadNotes();
+
+</script>
+
+</body>
+</html>
